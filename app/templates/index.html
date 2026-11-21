@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <div>
+                <h1>TaskFlow</h1>
+                <p>Organize suas tarefas e acompanhe seu progresso.</p>
+            </div>
+
+            <div class="badge">
+                Python + Jenkins
+            </div>
+        </header>
+
+        <section class="dashboard">
+
+            <div class="card">
+                <span>Total de tarefas</span>
+                <h2>{{ total }}</h2>
+            </div>
+
+            <div class="card">
+                <span>Pendentes</span>
+                <h2>{{ pending }}</h2>
+            </div>
+
+            <div class="card">
+                <span>Concluídas</span>
+                <h2>{{ completed }}</h2>
+            </div>
+
+        </section>
+
+        <section class="form-section">
+
+            <h2>Nova tarefa</h2>
+
+            <form action="/tasks" method="post">
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="Digite uma tarefa..."
+                    maxlength="150"
+                    required
+                >
+
+                <button type="submit">Adicionar</button>
+            </form>
+
+        </section>
+
+        <section class="tasks-section">
+
+            <h2>Minhas tarefas</h2>
+
+            {% if tasks %}
+
+                <div class="tasks-list">
+
+                    {% for task in tasks %}
+
+                        <div class="task {% if task.completed %}completed{% endif %}">
+
+                            <div class="task-info">
+
+                                <span class="task-status">
+                                    {% if task.completed %}
+                                        ✓
+                                    {% else %}
+                                        ○
+                                    {% endif %}
+                                </span>
+
+                                <span class="task-title">
+                                    {{ task.title }}
+                                </span>
+
+                            </div>
+
+                            <div class="task-actions">
+
+                                <form
+                                    action="/tasks/{{ task.id }}/toggle"
+                                    method="post"
+                                >
+                                    <button class="toggle-button" type="submit">
+                                        {% if task.completed %}
+                                            Reabrir
+                                        {% else %}
+                                            Concluir
+                                        {% endif %}
+                                    </button>
+                                </form>
+
+                                <form
+                                    action="/tasks/{{ task.id }}/delete"
+                                    method="post"
+                                >
+                                    <button class="delete-button" type="submit">
+                                        Excluir
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>Nenhuma tarefa cadastrada</h3>
+                    <p>Adicione sua primeira tarefa acima.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer>
+            TaskFlow · Projeto de estudos CI/CD com Jenkins
+        </footer>
+
+    </main>
+
+</body>
+</html>
